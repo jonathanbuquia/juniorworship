@@ -1193,19 +1193,21 @@
 }
 
 .quiz-answer-key-large {
-  gap: 18px;
-  padding: clamp(18px, 3vw, 32px);
+  gap: 12px;
+  padding: clamp(12px, 2vw, 20px);
 }
 
 .quiz-answer-key-large .quiz-answer-grid {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
 }
 
 .quiz-answer-key-large .quiz-answer-row {
-  gap: 8px;
-  padding: clamp(16px, 2vw, 24px);
-  border-radius: 22px;
+  grid-template-columns: clamp(2rem, 4vw, 3.5rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: clamp(8px, 1.5vw, 20px);
+  padding: clamp(12px, 1.5vw, 18px);
+  border-radius: 16px;
 }
 
 .quiz-answer-key-large .quiz-answer-row strong {
@@ -1214,6 +1216,8 @@
 }
 
 .quiz-answer-key-large .quiz-answer-row span {
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: #103a54;
   font-size: clamp(1.35rem, 2.4vw, 2.3rem);
   font-weight: 900;

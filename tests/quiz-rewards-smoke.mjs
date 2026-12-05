@@ -1,6 +1,6 @@
 // Real reward API with isolated test data; never change the live player database.
 import assert from 'node:assert/strict'
-import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { createRequire } from 'node:module'
@@ -24,11 +24,39 @@ try {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.addInitScript(() => {
-    if (!localStorage.getItem('quiz-helper')) localStorage.setItem('quiz-helper', JSON.stringify({ currentIndex: 5, questions: [], awardScores: {} }))
+    if (!localStorage.getItem('quiz-helper')) localStorage.setItem('quiz-helper', JSON.stringify({ currentIndex: 5, questions: [{ prompt: 'Test question', choices: ['A longer answer that should wrap naturally beside its number without covering another answer or extending outside the screen.'], correctChoiceIndex: '0' }], awardScores: {} }))
+    if (!localStorage.getItem('memory-verse-helper')) localStorage.setItem('memory-verse-helper', JSON.stringify({ active: { reference: 'Test passage', text: 'Kind children happily share colorful books and patiently help younger friends learn wonderful lessons together.', coveredWordIndexes: [] } }))
   })
   await page.goto(`${server.url}/quiz`)
   const openRewards = async () => {
     await page.getByRole('button', { name: 'Show answers', exact: true }).click()
+    const assertAnswerRows = async () => {
+      const rows = await page.locator('.quiz-answer-row').evaluateAll((elements) => elements.map((element) => {
+        const row = element.getBoundingClientRect()
+        const number = element.querySelector('strong').getBoundingClientRect()
+        const answer = element.querySelector('span').getBoundingClientRect()
+        return { left: row.left, top: row.top, bottom: row.bottom, right: row.right, numberRight: number.right, answerLeft: answer.left, answerRight: answer.right, text: element.querySelector('strong').textContent }
+      }))
+      assert.ok(rows.length >= 5)
+      rows.forEach((row, index) => {
+        assert.equal(row.text, `${index + 1}.`)
+        assert.ok(row.answerLeft > row.numberRight, 'Number and answer sit beside each other')
+        assert.ok(row.answerRight <= row.right, 'Answer stays inside its row')
+        if (index) {
+          assert.equal(row.left, rows[index - 1].left)
+          assert.ok(row.top > rows[index - 1].bottom, 'Each answer has its own separated full-width row')
+        }
+      })
+    }
+    await assertAnswerRows()
+    if (process.env.QUIZ_SCREENSHOT_DIR) {
+      await mkdir(process.env.QUIZ_SCREENSHOT_DIR, { recursive: true })
+      await page.screenshot({ path: path.join(process.env.QUIZ_SCREENSHOT_DIR, 'answers-desktop.png'), fullPage: true })
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
+    await assertAnswerRows()
+    if (process.env.QUIZ_SCREENSHOT_DIR) await page.screenshot({ path: path.join(process.env.QUIZ_SCREENSHOT_DIR, 'answers-mobile.png'), fullPage: true })
+    await page.setViewportSize({ width: 1280, height: 720 })
     await page.getByRole('button', { name: 'Proceed to awards', exact: true }).click()
     await page.locator('.quiz-reward-row').last().waitFor()
   }

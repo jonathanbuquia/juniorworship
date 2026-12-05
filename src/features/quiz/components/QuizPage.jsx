@@ -90,13 +90,15 @@ export default function QuizPage({
         return {
           answer: question.choices[correctChoiceIndex] || `Choice ${correctChoiceIndex + 1}`,
           label: `Question ${index + 1}`,
+          number: index + 1,
           marker: getChoiceLabel(correctChoiceIndex),
         }
       }),
       ...memoryVerseDetails.answers.map((item) => ({
         answer: item.answer,
         label: `Blank ${item.number}`,
-        marker: String(item.number),
+        number: item.number,
+        marker: '',
       })),
     ],
     [memoryVerseDetails.answers, quizQuestions],
@@ -301,9 +303,9 @@ export default function QuizPage({
                 <div className="quiz-answer-grid">
                   {answerKey.map((item) => (
                     <div className="quiz-answer-row" key={`${item.label}-${item.marker}`}>
-                      <strong>{item.label}</strong>
+                      <strong aria-label={item.label}>{item.number}.</strong>
                       <span>
-                        {item.marker}. {item.answer}
+                        {item.marker ? `${item.marker}. ` : ''}{item.answer}
                       </span>
                     </div>
                   ))}
