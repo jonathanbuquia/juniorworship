@@ -1,7 +1,8 @@
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { BOOKS_GAME_GOLD_REWARD, BOOKS_GAME_SECONDS } from '../../app/constants.js'
 import { useAttendance } from '../../attendance/hooks/useAttendance.js'
+import { useBooksTimerAudio } from '../hooks/useBooksTimerAudio.js'
 import { TESTAMENTS, TESTAMENT_CATEGORIES_BY_ID, getBookCategoryId } from '../bibleBooks.js'
 import {
   createBooksRound,
@@ -24,6 +25,8 @@ export default function BooksPage({ awardMessage, awardPendingPlayerId, onAwardP
   const [usedQuestionIds, setUsedQuestionIds] = useState([])
   const [gameMessage, setGameMessage] = useState('')
   const [songOpen, setSongOpen] = useState(false)
+  const timerAudio = useBooksTimerAudio()
+  const awardInFlight = useRef(false)
 
   const selectedTestament = TESTAMENTS.find((testament) => testament.id === selectedTestamentId) ?? TESTAMENTS[0]
   const selectedCategories = TESTAMENT_CATEGORIES_BY_ID[selectedTestament.id] ?? []
@@ -48,24 +51,25 @@ export default function BooksPage({ awardMessage, awardPendingPlayerId, onAwardP
   const turnsLeft = round ? availablePlayers.length : availablePlayers.length || presentPlayers.length
 
   useEffect(() => {
-    if (!round || timerDone) {
+    if (!round) {
       return undefined
     }
 
+    let remaining = BOOKS_GAME_SECONDS
     const timerId = window.setInterval(() => {
-      setSecondsLeft((current) => {
-        if (current <= 1) {
-          window.clearInterval(timerId)
-          setTimerDone(true)
-          return 0
-        }
-
-        return current - 1
-      })
+      remaining -= 1
+      setSecondsLeft(remaining)
+      if (remaining === 0) {
+        window.clearInterval(timerId)
+        setTimerDone(true)
+        timerAudio.finish()
+      } else {
+        timerAudio.tick()
+      }
     }, 1000)
 
-    return () => window.clearInterval(timerId)
-  }, [round, timerDone])
+    return () => { window.clearInterval(timerId); timerAudio.stop() }
+  }, [round, timerAudio])
 
   const handleTestamentChange = (testamentId) => {
     setSelectedTestamentId(testamentId)
@@ -80,6 +84,7 @@ export default function BooksPage({ awardMessage, awardPendingPlayerId, onAwardP
   }
 
   const handleStartRound = async () => {
+    void timerAudio.unlock()
     setGameMessage('')
     setSongOpen(false)
     const latestAttendance = await refreshAttendance({ mergeLocal: false })
@@ -139,15 +144,15 @@ export default function BooksPage({ awardMessage, awardPendingPlayerId, onAwardP
   }
 
   const handleAwardGold = async () => {
-    if (!canAwardRound) {
+    if (!canAwardRound || awardInFlight.current || awardPendingPlayerId) {
       return
     }
 
-    const awarded = await onAwardPlayer(round.player.id)
-
-    if (awarded) {
-      setAwardedRoundId(round.id)
-    }
+    awardInFlight.current = true
+    try {
+      const awarded = await onAwardPlayer(round.player.id)
+      if (awarded) setAwardedRoundId(round.id)
+    } finally { awardInFlight.current = false }
   }
 
   return (
@@ -306,14 +311,14 @@ export default function BooksPage({ awardMessage, awardPendingPlayerId, onAwardP
                   <span>Answer</span>
                   <strong>{round.answer}</strong>
                 </div>
-                <button
+                {canAwardRound ? <button
                   className="primary-button books-award-button"
                   disabled={!canAwardRound || awardPendingPlayerId === round.player.id}
                   onClick={handleAwardGold}
                   type="button"
                 >
-                  {awardedRoundId === round.id ? 'Awarded' : `+${BOOKS_GAME_GOLD_REWARD}`}
-                </button>
+                  {awardPendingPlayerId === round.player.id ? 'Adding...' : `+${BOOKS_GAME_GOLD_REWARD}`}
+                </button> : null}
                 <button
                   className="ghost-button books-next-button"
                   disabled={!players.length}
