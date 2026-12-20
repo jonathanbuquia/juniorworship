@@ -1,6 +1,7 @@
 export const ADMIN_PATH = '/admin'
 export const ATTENDANCE_PATH = '/attendance'
 export const BOOKS_PATH = '/books'
+export const GAME_PATH = '/game'
 export const MEMORY_PATH = '/memory-verse'
 export const PROFILES_PATH = '/profiles'
 export const PROGRAM_PATH = '/program'

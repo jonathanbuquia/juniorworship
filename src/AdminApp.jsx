@@ -10,6 +10,7 @@ import {
   ATTENDANCE_PATH,
   BOOKS_GAME_GOLD_REWARD,
   BOOKS_PATH,
+  GAME_PATH,
   MEMORY_VERSE_GOLD_REWARD,
   MEMORY_VERSE_QUIZ_POINTS,
   MEMORY_PATH,
@@ -35,6 +36,7 @@ import {
   shuffleWordIndexes,
 } from './features/memory/memoryUtils.js'
 import BooksPage from './features/books/components/BooksPage.jsx'
+import ColorGamePage from './features/colorGame/ColorGamePage.jsx'
 import { usePlayerDirectory } from './features/players/hooks/usePlayerDirectory.js'
 import ProfilesPage from './features/players/components/ProfilesPage.jsx'
 import ProgramPage from './features/program/components/ProgramPage.jsx'
@@ -235,6 +237,7 @@ export default function AdminApp() {
   const viewingAdmin = pathname === ADMIN_PATH
   const viewingAttendance = pathname === ATTENDANCE_PATH
   const viewingBooks = pathname === BOOKS_PATH
+  const viewingGame = pathname === GAME_PATH
   const viewingMemory = pathname === MEMORY_PATH
   const viewingProfiles = pathname === PROFILES_PATH
   const viewingProgram = pathname === PROGRAM_PATH
@@ -250,6 +253,7 @@ export default function AdminApp() {
   const showGameScene =
     !viewingAttendance &&
     !viewingBooks &&
+    !viewingGame &&
     !viewingMemory &&
     !viewingProfiles &&
     !viewingProgram &&
@@ -1088,6 +1092,13 @@ export default function AdminApp() {
     navigate(BOOKS_PATH)
   }
 
+  const handleOpenGame = () => {
+    setAuthMenuOpen(false)
+    setProfileMenuOpen(false)
+    closeCompactNav()
+    navigate(GAME_PATH)
+  }
+
   const handleOpenHome = () => {
     setAuthMenuOpen(false)
     setProfileMenuOpen(false)
@@ -1291,6 +1302,7 @@ export default function AdminApp() {
             onOpenAdmin={handleToggleAdmin}
             onOpenAttendance={handleOpenAttendance}
             onOpenBooks={handleOpenBooks}
+            onOpenGame={handleOpenGame}
             onOpenHome={handleOpenHome}
             onOpenMemoryVerse={handleOpenMemoryVerse}
             onOpenProfileMenu={handleOpenProfileMenu}
@@ -1310,6 +1322,7 @@ export default function AdminApp() {
             viewingAdmin={viewingAdmin}
             viewingAttendance={viewingAttendance}
             viewingBooks={viewingBooks}
+            viewingGame={viewingGame}
             viewingHome={viewingHome}
             viewingMemory={viewingMemory}
             viewingProfiles={viewingProfiles}
@@ -1355,6 +1368,8 @@ export default function AdminApp() {
               />
             </div>
           ) : null}
+
+          {viewingGame && isAdmin ? <ColorGamePage /> : null}
 
           {viewingBooks && isAdmin ? (
             <div className="books-stage">
@@ -1461,7 +1476,7 @@ export default function AdminApp() {
             </div>
           ) : null}
 
-          {(viewingProgram || viewingAttendance || viewingBooks || viewingMemory || viewingQuiz) && !isAdmin ? (
+          {(viewingProgram || viewingAttendance || viewingBooks || viewingGame || viewingMemory || viewingQuiz) && !isAdmin ? (
             <section className="panel memory-locked-panel">
               <div className="eyebrow">Admin Only</div>
               <h2>This page is only for the admin.</h2>

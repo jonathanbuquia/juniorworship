@@ -19,6 +19,7 @@ export default function GameTopBar({
   onOpenAdmin,
   onOpenAttendance,
   onOpenBooks,
+  onOpenGame,
   onOpenHome,
   onOpenMemoryVerse,
   onOpenProfileMenu,
@@ -34,6 +35,7 @@ export default function GameTopBar({
   viewingAdmin,
   viewingAttendance,
   viewingBooks,
+  viewingGame,
   viewingHome,
   viewingMemory,
   viewingProfiles,
@@ -168,6 +170,19 @@ export default function GameTopBar({
                   ATTENDANCE
                 </span>
               ) : null}
+            </button>
+
+            <button
+              aria-label="Game"
+              aria-current={viewingGame ? 'page' : undefined}
+              className={`rail-button rail-button-secondary ${viewingGame ? 'active' : ''}`}
+              onClick={onOpenGame}
+              type="button"
+            >
+              <span aria-hidden="true" className="rail-button-icon">
+                <RailIcon type="game" />
+              </span>
+              {!effectiveCollapsed ? <span className="rail-button-label">GAME</span> : null}
             </button>
 
             <button

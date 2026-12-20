@@ -1,0 +1,107 @@
+.color-game {
+  --board-gap: clamp(6px, 1.2vmin, 14px);
+  height: calc(100dvh - 52px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(12px, 2.5vh, 28px);
+  padding: clamp(14px, 2vw, 30px);
+}
+
+.color-game-header,
+.color-game-controls,
+.color-game-count,
+.color-game .color-game-shuffle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.color-game-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.color-game-header h2 {
+  font-size: clamp(1.5rem, 3vw, 2.8rem);
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+
+.color-game-count {
+  padding: 4px;
+  border-radius: 100px;
+  background: #e3f3fb;
+  gap: 2px;
+}
+
+.color-game-count button {
+  width: clamp(36px, 4vw, 48px);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #164563;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.color-game-count button:hover { background: white; }
+.color-game-count button[aria-pressed="true"] { color: white; background: #103a54; }
+.color-game-controls button:focus-visible { outline: 3px solid #0070c0; outline-offset: 2px; }
+.color-game .color-game-shuffle { width: auto; justify-content: center; gap: 8px; }
+.color-game-shuffle svg {
+  width: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.color-game-board {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--board-gap);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.color-game-board li {
+  grid-column: span 2;
+  padding: clamp(6px, 1.5vmin, 18px);
+  border: 2px solid #103a54;
+  border-radius: clamp(10px, 2vmin, 22px);
+}
+
+.color-game-board[data-count="2"] li,
+.color-game-board[data-count="4"] li { grid-column: span 3; }
+.color-game-board[data-count="5"] li:nth-child(4) { grid-column: 2 / span 2; }
+
+.color-game-board span {
+  display: grid;
+  place-items: center;
+  width: clamp(26px, 5vmin, 54px);
+  aspect-ratio: 1;
+  background: white;
+  color: #103a54;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: clamp(1rem, 2.8vmin, 1.8rem);
+  font-weight: 800;
+}
+
+@media (max-width: 980px) {
+  .color-game { margin-top: 54px; height: calc(100dvh - 106px); }
+}
+
+@media (max-width: 520px) {
+  .color-game-controls { width: 100%; gap: 6px; }
+  .color-game-count { flex: 1; justify-content: space-between; }
+  .color-game-count button { width: clamp(26px, 8.6vw, 40px); font-size: 1rem; }
+  .color-game .color-game-shuffle { padding: 10px; }
+  .color-game-shuffle svg { display: none; }
+}

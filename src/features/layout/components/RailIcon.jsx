@@ -68,6 +68,15 @@ export default function RailIcon({ type }) {
     )
   }
 
+  if (type === 'game') {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M8 6h8c2.4 0 3.5 1.7 4 4l1.3 6.2a2.2 2.2 0 0 1-3.8 2L15 15H9l-2.5 3.2a2.2 2.2 0 0 1-3.8-2L4 10c.5-2.3 1.6-4 4-4Z" />
+        <path d="M6.5 10.5h4m-2-2v4M15 11.5h.1M17.5 9.5h.1" />
+      </svg>
+    )
+  }
+
   if (type === 'books') {
     return (
       <svg aria-hidden="true" viewBox="0 0 24 24">
