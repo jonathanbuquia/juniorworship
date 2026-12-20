@@ -1,31 +1,44 @@
 import { useState } from 'react'
+import GameSetup from '../../components/GameSetup.jsx'
 import ShuffleButton from '../../components/ShuffleButton.jsx'
-import { COLORS, ITEM_COUNTS, shuffleColors } from './colorSequence.js'
+import { ITEM_COUNTS, shuffleColors } from './colorSequence.js'
 import './colorGame.css'
 
 export default function ColorGamePage() {
-  const [sequence, setSequence] = useState(() => COLORS.slice(0, 6))
+  const [itemCount, setItemCount] = useState(null)
+  const [sequence, setSequence] = useState([])
+
+  if (!sequence.length) {
+    return (
+      <GameSetup
+        title="Copy the colors"
+        description="Choose how many colors to show."
+        ready={itemCount !== null}
+        onStart={() => setSequence(shuffleColors(itemCount, []))}
+      >
+        <div role="group" aria-label="Number of items" className="color-game-count">
+          {ITEM_COUNTS.map((count) => (
+            <button
+              key={count}
+              type="button"
+              aria-label={`${count} items`}
+              aria-pressed={count === itemCount}
+              onClick={() => setItemCount(count)}
+            >
+              {count}
+            </button>
+          ))}
+        </div>
+      </GameSetup>
+    )
+  }
 
   return (
     <section className="panel color-game" aria-labelledby="color-game-title">
       <header className="color-game-header">
         <h2 id="color-game-title">Copy the colors</h2>
-        <div className="color-game-controls">
-          <div role="group" aria-label="Number of items" className="color-game-count">
-            {ITEM_COUNTS.map((count) => (
-              <button
-                key={count}
-                type="button"
-                aria-label={`${count} items`}
-                aria-pressed={count === sequence.length}
-                onClick={() => {
-                  if (count !== sequence.length) setSequence(shuffleColors(count, sequence))
-                }}
-              >
-                {count}
-              </button>
-            ))}
-          </div>
+        <div className="game-actions">
+          <button type="button" className="ghost-button" onClick={() => setSequence([])}>Setup</button>
           <ShuffleButton onClick={() => setSequence(shuffleColors(sequence.length, sequence))} />
         </div>
       </header>

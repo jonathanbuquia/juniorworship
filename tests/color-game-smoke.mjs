@@ -18,12 +18,25 @@ try {
   await button('Game').click()
   const tiles = page.locator('.color-game-board li')
   const colors = () => tiles.evaluateAll((items) => items.map((tile) => getComputedStyle(tile).backgroundColor))
-  assert.equal(await tiles.count(), 6)
+  async function checkSetup() {
+    await button('Start').waitFor()
+    assert.equal(await page.locator('.color-game-board, .word-game output').count(), 0)
+    assert.equal(await button('Shuffle').count(), 0)
+  }
+  await checkSetup()
+  assert.ok(await button('Start').isDisabled())
   for (const [width, height] of [[1024, 680], [1440, 900], [390, 844], [844, 390]]) {
     await page.setViewportSize({ width, height })
     for (const count of ITEM_COUNTS) {
+      if (await tiles.count()) await button('Setup').click()
       await button(`${count} items`).click()
+      await checkSetup()
+      if (count === 6 && process.env.GAME_SCREENSHOT_DIR) {
+        await page.screenshot({ path: `${process.env.GAME_SCREENSHOT_DIR}/color-setup-${width}.png` })
+      }
+      await button('Start').click()
       const previous = await colors()
+      assert.equal(new Set(previous).size, count)
       await button('Shuffle').click()
       const next = await colors()
       assert.equal(next.length, count)
@@ -43,14 +56,23 @@ try {
   await button('Collapse sidebar').click()
   await button('Home').click()
   await button('Game').click()
-  assert.equal(await tiles.count(), 6)
+  await checkSetup()
+  assert.ok(await button('Start').isDisabled())
   await button('Word').click()
+  await checkSetup()
+  await button('Start').click()
   const display = page.locator('.word-game output')
   const seen = []
   for (let index = 0; index < WORDS.length; index++) {
     assert.equal(await display.count(), 1)
     seen.push(await display.textContent())
-    await button('Shuffle').click()
+    if (index === 2) {
+      await button('Setup').click()
+      await checkSetup()
+      await button('Start').click()
+    } else {
+      await button('Shuffle').click()
+    }
   }
   assert.deepEqual(seen.toSorted(), WORDS.toSorted())
   assert.notEqual(await display.textContent(), seen.at(-1))
@@ -63,8 +85,10 @@ try {
     assert.ok(word.y + word.height <= shuffle.y && shuffle.y + shuffle.height <= height)
     if (process.env.GAME_SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.GAME_SCREENSHOT_DIR}/word-${width}.png` })
   }
+  await page.reload()
+  await checkSetup()
   assert.deepEqual(errors, [])
-  console.log('PASS: Game and Word navigation, 2-6 colors, full word cycle, desktop, phone and landscape layouts')
+  console.log('PASS: hidden setup and reveal, 2-6 colors, full word cycle across setup, desktop, phone and landscape layouts')
 } finally {
   await browser.close()
   await server.close()

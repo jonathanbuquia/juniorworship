@@ -8,7 +8,6 @@
 }
 
 .color-game-header,
-.color-game-controls,
 .color-game-count {
   display: flex;
   align-items: center;
@@ -48,7 +47,6 @@
 
 .color-game-count button:hover { background: white; }
 .color-game-count button[aria-pressed="true"] { color: white; background: #103a54; }
-.color-game-controls button:focus-visible { outline: 3px solid #0070c0; outline-offset: 2px; }
 
 .color-game-board {
   margin: 0;
@@ -89,9 +87,7 @@
 }
 
 @media (max-width: 520px) {
-  .color-game-controls { width: 100%; gap: 6px; }
-  .color-game-count { flex: 1; justify-content: space-between; }
-  .color-game-count button { width: clamp(26px, 8.6vw, 40px); font-size: 1rem; }
+  .color-game-count button { width: clamp(32px, 12vw, 46px); font-size: 1rem; }
   .color-game .shuffle-button { padding: 10px; }
   .color-game .shuffle-button svg { display: none; }
 }
