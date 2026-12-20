@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { startLocalServer } from '../local-server.mjs'
 import { ITEM_COUNTS } from '../src/features/colorGame/colorSequence.js'
+import { WORDS } from '../src/features/wordGame/wordDeck.js'
 
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
@@ -43,8 +44,27 @@ try {
   await button('Home').click()
   await button('Game').click()
   assert.equal(await tiles.count(), 6)
+  await button('Word').click()
+  const display = page.locator('.word-game output')
+  const seen = []
+  for (let index = 0; index < WORDS.length; index++) {
+    assert.equal(await display.count(), 1)
+    seen.push(await display.textContent())
+    await button('Shuffle').click()
+  }
+  assert.deepEqual(seen.toSorted(), WORDS.toSorted())
+  assert.notEqual(await display.textContent(), seen.at(-1))
+  await button('Expand sidebar').click()
+  for (const [width, height] of [[1024, 680], [390, 844], [844, 390]]) {
+    await page.setViewportSize({ width, height })
+    const word = await display.boundingBox()
+    const shuffle = await button('Shuffle').boundingBox()
+    assert.ok(word.x >= 0 && word.x + word.width <= width && word.y >= 0)
+    assert.ok(word.y + word.height <= shuffle.y && shuffle.y + shuffle.height <= height)
+    if (process.env.GAME_SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.GAME_SCREENSHOT_DIR}/word-${width}.png` })
+  }
   assert.deepEqual(errors, [])
-  console.log('PASS: Game navigation, 2-6 items, unique shuffles, desktop, phone and landscape layouts')
+  console.log('PASS: Game and Word navigation, 2-6 colors, full word cycle, desktop, phone and landscape layouts')
 } finally {
   await browser.close()
   await server.close()

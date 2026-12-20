@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ShuffleButton from '../../components/ShuffleButton.jsx'
 import { COLORS, ITEM_COUNTS, shuffleColors } from './colorSequence.js'
 import './colorGame.css'
 
@@ -25,16 +26,7 @@ export default function ColorGamePage() {
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            className="primary-button color-game-shuffle"
-            onClick={() => setSequence(shuffleColors(sequence.length, sequence))}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3.5-1.5 5-3.5M14 9c1.2-1.8 2.5-3 4-3h3m-3-3 3 3-3 3" />
-            </svg>
-            Shuffle
-          </button>
+          <ShuffleButton onClick={() => setSequence(shuffleColors(sequence.length, sequence))} />
         </div>
       </header>
       <ol className="color-game-board" data-count={sequence.length} aria-label="Color order" aria-live="polite" aria-atomic="true">

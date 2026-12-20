@@ -77,6 +77,15 @@ export default function RailIcon({ type }) {
     )
   }
 
+  if (type === 'word') {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="4" />
+        <path d="m7 8 2.5 8 2.5-6 2.5 6L17 8" />
+      </svg>
+    )
+  }
+
   if (type === 'books') {
     return (
       <svg aria-hidden="true" viewBox="0 0 24 24">

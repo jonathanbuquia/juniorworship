@@ -1,0 +1,27 @@
+.word-game {
+  height: calc(100dvh - 52px);
+  container-type: size;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  padding: clamp(14px, 3vmin, 36px);
+}
+
+.word-game output {
+  color: #103a54;
+  font-size: min(22cqw, 52cqh);
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: 0.055em;
+  white-space: nowrap;
+}
+
+.word-game .shuffle-button {
+  padding: 0.8em 2em;
+  font-size: clamp(1.1rem, 2vw, 1.6rem);
+}
+
+@media (max-width: 980px) {
+  .word-game { margin-top: 54px; height: calc(100dvh - 106px); }
+}
